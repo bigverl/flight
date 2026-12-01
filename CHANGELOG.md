@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   of `src/` and reports MC/DC
 - Syft in the dev container, pinned by SHA-256
 - Named volume that keeps Claude Code state across dev container rebuilds
+- `version-check` Makefile target, pre-push hook and CI job. Fails when `src/` changed without a
+  version bump over `main` or a `CHANGELOG.md` change
 - `make check` writes its output to `.checks.txt` and deletes it when every hook passes
 
 ### Changed

@@ -38,3 +38,10 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+
+      - id: version-check
+        name: version check
+        entry: make version-check
+        language: unsupported
+        pass_filenames: false
+        always_run: true
