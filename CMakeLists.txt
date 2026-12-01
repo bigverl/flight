@@ -93,7 +93,12 @@ if(FLIGHT_STATIC_ANALYSIS)
     )
 endif()
 
-
+# test coverage - mc/dc
+option(FLIGHT_COVERAGE "Build with gcov line, branch and condition coverage" OFF)
+if(FLIGHT_COVERAGE)
+    target_compile_options(flight_core PRIVATE --coverage -fcondition-coverage)
+    target_link_options(flight_tests PRIVATE --coverage)
+endif()
 
 include(GoogleTest)
 gtest_discover_tests(flight_tests)

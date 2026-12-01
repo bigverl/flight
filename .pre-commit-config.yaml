@@ -31,3 +31,10 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+
+      - id: coverage
+        name: coverage
+        entry: make coverage
+        language: unsupported
+        pass_filenames: false
+        always_run: true

@@ -28,7 +28,17 @@
       "cacheVariables": {
         "FLIGHT_SANITIZE": "ON"
       }
+    },
+    {
+      "name": "host-coverage",
+      "displayName": "Host debug build with gcov coverage",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-coverage",
+      "cacheVariables": {
+        "FLIGHT_COVERAGE": "ON"
+      }
     }
+
   ],
   "buildPresets": [
     {
@@ -42,6 +52,10 @@
     {
       "name": "host-sanitize",
       "configurePreset": "host-sanitize"
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage"
     }
   ],
   "testPresets": [
@@ -61,8 +75,16 @@
       "environment": {
         "UBSAN_OPTIONS": "print_stacktrace=1"
       }
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ],
+
   "workflowPresets": [
     {
       "name": "host-debug",

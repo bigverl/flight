@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - AddressSanitizer and UndefinedBehaviorSanitizer behind the `FLIGHT_SANITIZE` CMake option and
   `host-sanitize` preset
 - `sanitize` Makefile target, pre-push hook and CI job
+- add gcov and lcov coverage via `FLIGHT_COVERAGE` CMake option and `host-coverage` preset
+- `coverage` Makefile target, pre-push hook and CI job. Fails below 80% line or branch coverage
+  of `src/` and reports MC/DC
 - Syft in the dev container, pinned by SHA-256
 - Named volume that keeps Claude Code state across dev container rebuilds
 - `make check` writes its output to `.checks.txt` and deletes it when every hook passes
@@ -21,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Local dev container build reuses the CI image cache in GHCR
 - lcov replaces gcovr in the dev container
 - `make format` also formats untracked files
+- GHA CI runs analysis, test, sanitizer and coverage stages using matrix job
 
 ## [0.2.0] - 2026-11-26
 
