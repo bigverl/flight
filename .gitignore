@@ -1,6 +1,7 @@
 build/
+.checks.txt
 
-# Private working notes
+# working notes
 .claude/
 .devnotes/
 CLAUDE.md

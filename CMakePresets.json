@@ -19,6 +19,15 @@
       "cacheVariables": {
         "FLIGHT_STATIC_ANALYSIS": "ON"
       }
+    },
+    {
+      "name": "host-sanitize",
+      "displayName": "Host debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-sanitize",
+      "cacheVariables": {
+        "FLIGHT_SANITIZE": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -29,6 +38,10 @@
     {
       "name": "host-analysis",
       "configurePreset": "host-analysis"
+    },
+    {
+      "name": "host-sanitize",
+      "configurePreset": "host-sanitize"
     }
   ],
   "testPresets": [
@@ -37,6 +50,16 @@
       "configurePreset": "host-debug",
       "output": {
         "outputOnFailure": true
+      }
+    },
+    {
+      "name": "host-sanitize",
+      "configurePreset": "host-sanitize",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "UBSAN_OPTIONS": "print_stacktrace=1"
       }
     }
   ],
@@ -55,7 +78,16 @@
         { "type": "configure", "name": "host-analysis" },
         { "type": "build", "name": "host-analysis" }
       ]
+    },
+    {
+      "name": "host-sanitize",
+      "steps": [
+        { "type": "configure", "name": "host-sanitize" },
+        { "type": "build", "name": "host-sanitize" },
+        { "type": "test", "name": "host-sanitize" }
+      ]
     }
+
   ]
 }
 

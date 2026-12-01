@@ -67,3 +67,19 @@ jobs:
 
       - name: Run unit tests
         run: make test
+
+  sanitize:
+    needs: build-ci-container-image
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/${{ github.repository_owner }}/flight-devcontainer:${{ github.sha }}
+      credentials:
+        username: ${{ github.repository_owner }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root # required for write operations
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run unit tests with sanitizers
+        run: make sanitize

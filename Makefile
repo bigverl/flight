@@ -1,20 +1,31 @@
-# Each pipeline command is written once, here. The pre-push hooks and CI call these targets.
-# CMake owns the build, and these targets only call it.
+# local ci pipeline commands
+# pre-push hooks and CI call these targets
 
-.PHONY: check format analyze test
+# pipe fails if any check fails
+SHELL := /bin/bash
+.SHELLFLAGS := -o pipefail -c
 
-# Run every pre-push hook on every file. This is the same pipeline a push runs.
+.PHONY: check format analyze test sanitize
+
+# pipeline output prints to terminal and goes to .checks.txt
+# .checks.txt is deleted when every hook passes.
 check:
-	pre-commit run --all-files --hook-stage pre-push
+	pre-commit run --all-files --hook-stage pre-push 2>&1 | tee .checks.txt
+	@rm .checks.txt
 
-# Format every tracked C++ file in place.
+# format c++ files
 format:
-	git ls-files '*.cpp' '*.cc' '*.h' '*.hpp' | xargs --no-run-if-empty clang-format -i
+	git ls-files --cached --others --exclude-standard '*.cpp' '*.cc' '*.h' '*.hpp' \
+		| xargs --no-run-if-empty clang-format -i
 
-# Configure and build with clang-tidy and cppcheck on.
+# configure and build with clang-tidy and cppcheck on
 analyze:
 	cmake --workflow --preset host-analysis
 
-# Configure, build and run the unit tests.
+# build and run unit tests
 test:
 	cmake --workflow --preset host-debug
+
+# build and run unit tests with AddressSanitizer and UndefinedBehaviorSanitizer
+sanitize:
+	cmake --workflow --preset host-sanitize

@@ -24,3 +24,10 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+
+      - id: sanitize
+        name: sanitizers
+        entry: make sanitize
+        language: unsupported
+        pass_filenames: false
+        always_run: true
