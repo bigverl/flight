@@ -19,7 +19,26 @@
       "cacheVariables": {
         "FLIGHT_STATIC_ANALYSIS": "ON"
       }
+    },
+    {
+      "name": "host-sanitize",
+      "displayName": "Host debug build with AddressSanitizer and UndefinedBehaviorSanitizer",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-sanitize",
+      "cacheVariables": {
+        "FLIGHT_SANITIZE": "ON"
+      }
+    },
+    {
+      "name": "host-coverage",
+      "displayName": "Host debug build with gcov coverage",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-coverage",
+      "cacheVariables": {
+        "FLIGHT_COVERAGE": "ON"
+      }
     }
+
   ],
   "buildPresets": [
     {
@@ -29,6 +48,14 @@
     {
       "name": "host-analysis",
       "configurePreset": "host-analysis"
+    },
+    {
+      "name": "host-sanitize",
+      "configurePreset": "host-sanitize"
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage"
     }
   ],
   "testPresets": [
@@ -38,8 +65,26 @@
       "output": {
         "outputOnFailure": true
       }
+    },
+    {
+      "name": "host-sanitize",
+      "configurePreset": "host-sanitize",
+      "output": {
+        "outputOnFailure": true
+      },
+      "environment": {
+        "UBSAN_OPTIONS": "print_stacktrace=1"
+      }
+    },
+    {
+      "name": "host-coverage",
+      "configurePreset": "host-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
     }
   ],
+
   "workflowPresets": [
     {
       "name": "host-debug",
@@ -55,7 +100,16 @@
         { "type": "configure", "name": "host-analysis" },
         { "type": "build", "name": "host-analysis" }
       ]
+    },
+    {
+      "name": "host-sanitize",
+      "steps": [
+        { "type": "configure", "name": "host-sanitize" },
+        { "type": "build", "name": "host-sanitize" },
+        { "type": "test", "name": "host-sanitize" }
+      ]
     }
+
   ]
 }
 

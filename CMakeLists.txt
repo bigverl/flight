@@ -1,15 +1,19 @@
 cmake_minimum_required(VERSION 3.25)
-project(flight VERSION 0.2.0 LANGUAGES CXX)
+project(
+    flight 
+    VERSION 0.3.0 
+    LANGUAGES CXX
+    )
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-# Flight code never throws and never asks for type information at run time.
+# never throw. never ask for type information at runtime.
 add_compile_options(-fno-exceptions -fno-rtti)
 
-# Every warning is on, and every warning is an error. This is Power of Ten rule 10.
+# every warning is on. every warning is an error.
 set(FLIGHT_WARNINGS
     -Wall
     -Wextra
@@ -19,6 +23,21 @@ set(FLIGHT_WARNINGS
     -Wsign-conversion
     -Werror)
 
+# =========
+# sanitizer
+# =========
+option(FLIGHT_SANITIZE "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+if(FLIGHT_SANITIZE)
+    add_compile_options(
+        -fsanitize=address,undefined
+        -fno-sanitize-recover=all
+        -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
+# ===============
+# get googletest
+# ===============
 include(FetchContent)
 FetchContent_Declare(
     googletest
@@ -28,13 +47,36 @@ FetchContent_Declare(
 set(INSTALL_GTEST OFF)
 FetchContent_MakeAvailable(googletest)
 
+# =====
+# src
+# =====
+add_library(flight_core
+    src/version.cpp)
+target_include_directories(flight_core PUBLIC src)
+target_compile_options(flight_core PRIVATE ${FLIGHT_WARNINGS})
+target_compile_definitions(flight_core PRIVATE
+    FLIGHT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
+    FLIGHT_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+    FLIGHT_VERSION_PATCH=${PROJECT_VERSION_PATCH}
+    )
+
+# ========
+# testing
+# ========
 enable_testing()
 add_executable(flight_tests
-    tests/smoke_test.cpp)
-target_link_libraries(flight_tests PRIVATE GTest::gtest_main)
+    tests/smoke_test.cpp
+    tests/version_test.cpp
+    )
+target_link_libraries(flight_tests PRIVATE 
+    flight_core 
+    GTest::gtest_main
+    )
 target_compile_options(flight_tests PRIVATE ${FLIGHT_WARNINGS})
 
-# Static analysis runs clang-tidy and cppcheck on every project source file as it compiles.
+# ===============
+# static analysis
+# ===============
 option(FLIGHT_STATIC_ANALYSIS "Run clang-tidy and cppcheck on the project's targets" OFF)
 if(FLIGHT_STATIC_ANALYSIS)
     find_program(CLANG_TIDY_EXE NAMES clang-tidy REQUIRED)
@@ -43,10 +85,19 @@ if(FLIGHT_STATIC_ANALYSIS)
         ${CPPCHECK_EXE}
         --enable=warning,performance,portability
         --error-exitcode=1
-        --inline-suppr)
-    set_target_properties(flight_tests PROPERTIES
+        --inline-suppr
+    )
+    set_target_properties(flight_core flight_tests PROPERTIES
         CXX_CLANG_TIDY ${CLANG_TIDY_EXE}
-        CXX_CPPCHECK "${FLIGHT_CPPCHECK}")
+        CXX_CPPCHECK "${FLIGHT_CPPCHECK}"
+    )
+endif()
+
+# test coverage - mc/dc
+option(FLIGHT_COVERAGE "Build with gcov line, branch and condition coverage" OFF)
+if(FLIGHT_COVERAGE)
+    target_compile_options(flight_core PRIVATE --coverage -fcondition-coverage)
+    target_link_options(flight_tests PRIVATE --coverage)
 endif()
 
 include(GoogleTest)

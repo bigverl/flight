@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-2
+
+### Added
+- `flight_core` library with a version module that returns the project version
+- AddressSanitizer and UndefinedBehaviorSanitizer behind the `FLIGHT_SANITIZE` CMake option and
+  `host-sanitize` preset
+- `sanitize` Makefile target, pre-push hook and CI job
+- add gcov and lcov coverage via `FLIGHT_COVERAGE` CMake option and `host-coverage` preset
+- `coverage` Makefile target, pre-push hook and CI job. Fails below 80% line or branch coverage
+  of `src/` and reports MC/DC
+- Syft in the dev container, pinned by SHA-256
+- `sbom` Makefile target and CI job. Writes an SPDX SBOM of the dev container image and keeps it
+  as a workflow artifact
+- Named volume that keeps Claude Code state across dev container rebuilds
+- `version-check` Makefile target, pre-push hook and CI job. Fails when `src/` changed without a
+  version bump over `main` or a `CHANGELOG.md` change
+- `make check` writes its output to `.checks.txt` and deletes it when every hook passes
+
+### Changed
+- Project version is 0.3.0
+- Local dev container build reuses the CI image cache in GHCR
+- lcov replaces gcovr in the dev container
+- `make format` also formats untracked files
+- GHA CI runs analysis, test, sanitizer, coverage and version check stages using matrix job
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

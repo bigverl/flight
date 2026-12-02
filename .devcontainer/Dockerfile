@@ -27,6 +27,5 @@ ADD --checksum=sha256:81f3914b9ca3f39cafcf3eb1bdc9f7b7049705fabc0ba42c3b18e07a11
     /tmp/syft.deb
 RUN dpkg --install /tmp/syft.deb && rm /tmp/syft.deb
 
-USER ubuntu
-
-RUN mkdir -p /home/ubuntu/.claude
+# mount claude code volume for persistent state
+RUN mkdir -p /home/ubuntu/.claude && chown ubuntu:ubuntu /home/ubuntu/.claude

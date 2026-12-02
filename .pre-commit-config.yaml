@@ -4,6 +4,13 @@ repos:
   - repo: local
     hooks:
 
+      - id: version-check
+        name: version check
+        entry: make version-check
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+
       - id: clang-format
         name: clang-format
         entry: make format
@@ -21,6 +28,20 @@ repos:
       - id: build-and-test
         name: build and test
         entry: make test
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+
+      - id: sanitize
+        name: sanitizers
+        entry: make sanitize
+        language: unsupported
+        pass_filenames: false
+        always_run: true
+
+      - id: coverage
+        name: coverage
+        entry: make coverage
         language: unsupported
         pass_filenames: false
         always_run: true
