@@ -11,11 +11,20 @@ SHELL := /bin/bash
 	test \
 	sanitize \
 	coverage \
-	version-check
+	version-check \
+	sbom
 
 # coverage check config
 COVERAGE_DIR := build/host-coverage
+COVERAGE_MIN := 80
 LCOV := lcov --branch-coverage --mcdc-coverage
+
+# version check config
+BASE ?= origin/main
+
+# sbom config
+IMAGE ?= ghcr.io/bigverl/flight-devcontainer
+IMAGE_TAG ?= buildcache
 
 # pipeline output prints to terminal and goes to .checks.txt
 # .checks.txt is deleted when every hook passes.
@@ -40,7 +49,7 @@ test:
 sanitize:
 	cmake --workflow --preset host-sanitize
 
-# run unit tests with coverage check. fail if below 80%
+# run unit tests with coverage check. fail if below COVERAGE_MIN percent
 coverage:
 	cmake --preset host-coverage
 	lcov --zerocounters --directory $(COVERAGE_DIR)
@@ -48,12 +57,18 @@ coverage:
 	ctest --preset host-coverage
 	$(LCOV) --capture --directory $(COVERAGE_DIR) --include '$(CURDIR)/src/*' \
 		--output-file $(COVERAGE_DIR)/coverage.info
-	$(LCOV) --summary $(COVERAGE_DIR)/coverage.info --fail-under-lines 80
+	$(LCOV) --summary $(COVERAGE_DIR)/coverage.info --fail-under-lines $(COVERAGE_MIN)
 	if grep -q '^BRF:[1-9]' $(COVERAGE_DIR)/coverage.info; then \
-		$(LCOV) --summary $(COVERAGE_DIR)/coverage.info --fail-under-branches 80; \
+		$(LCOV) --summary $(COVERAGE_DIR)/coverage.info --fail-under-branches $(COVERAGE_MIN); \
 	fi
 
-# fail if src/ changed without a version bump over BASE or a CHANGELOG.md change
-BASE ?= origin/main
+# run version check. fail if src/ changed without a version bump over BASE or
+# a CHANGELOG.md change
 version-check:
 	scripts/version-check.sh $(BASE)
+
+# write sbom of dev container using syft
+# (this is a stand-in for a real sbom because we don't actually have dependencies)
+sbom:
+	mkdir -p build
+	syft scan --from registry $(IMAGE):$(IMAGE_TAG) --output spdx-json=build/sbom.spdx.json
