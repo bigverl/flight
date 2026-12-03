@@ -37,6 +37,16 @@
       "cacheVariables": {
         "FLIGHT_COVERAGE": "ON"
       }
+    },
+    {
+      "name": "arm-debug",
+      "displayName": "Cortex-M3 debug build that runs its tests under QEMU",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-debug",
+      "toolchainFile": "${sourceDir}/cmake/arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
     }
 
   ],
@@ -56,6 +66,10 @@
     {
       "name": "host-coverage",
       "configurePreset": "host-coverage"
+    },
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug"
     }
   ],
   "testPresets": [
@@ -79,6 +93,13 @@
     {
       "name": "host-coverage",
       "configurePreset": "host-coverage",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "arm-debug",
+      "configurePreset": "arm-debug",
       "output": {
         "outputOnFailure": true
       }
@@ -107,6 +128,14 @@
         { "type": "configure", "name": "host-sanitize" },
         { "type": "build", "name": "host-sanitize" },
         { "type": "test", "name": "host-sanitize" }
+      ]
+    },
+    {
+      "name": "arm-debug",
+      "steps": [
+        { "type": "configure", "name": "arm-debug" },
+        { "type": "build", "name": "arm-debug" },
+        { "type": "test", "name": "arm-debug" }
       ]
     }
 

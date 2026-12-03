@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.25)
 project(
     flight 
-    VERSION 0.3.0 
+    VERSION 0.4.0
     LANGUAGES CXX
     )
 
@@ -45,7 +45,18 @@ FetchContent_Declare(
     URL_HASH SHA256=6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5
     SYSTEM)
 set(INSTALL_GTEST OFF)
+if(CMAKE_CROSSCOMPILING)
+    set(gtest_disable_pthreads ON)
+endif()
 FetchContent_MakeAvailable(googletest)
+
+# the arm target has no file system and newlib has no posix regex
+if(CMAKE_CROSSCOMPILING)
+    target_compile_definitions(gtest PUBLIC
+        GTEST_HAS_FILE_SYSTEM=0
+        GTEST_HAS_POSIX_RE=0
+        _POSIX_C_SOURCE=200809L)
+endif()
 
 # =====
 # src
@@ -54,11 +65,13 @@ add_library(flight_core
     src/version.cpp)
 target_include_directories(flight_core PUBLIC src)
 target_compile_options(flight_core PRIVATE ${FLIGHT_WARNINGS})
-target_compile_definitions(flight_core PRIVATE
+# the project version, for the version module and its test
+set(FLIGHT_VERSION_DEFINITIONS
     FLIGHT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR}
     FLIGHT_VERSION_MINOR=${PROJECT_VERSION_MINOR}
     FLIGHT_VERSION_PATCH=${PROJECT_VERSION_PATCH}
     )
+target_compile_definitions(flight_core PRIVATE ${FLIGHT_VERSION_DEFINITIONS})
 
 # ========
 # testing
@@ -73,6 +86,7 @@ target_link_libraries(flight_tests PRIVATE
     GTest::gtest_main
     )
 target_compile_options(flight_tests PRIVATE ${FLIGHT_WARNINGS})
+target_compile_definitions(flight_tests PRIVATE ${FLIGHT_VERSION_DEFINITIONS})
 
 # ===============
 # static analysis
@@ -100,5 +114,10 @@ if(FLIGHT_COVERAGE)
     target_link_options(flight_tests PRIVATE --coverage)
 endif()
 
-include(GoogleTest)
-gtest_discover_tests(flight_tests)
+if(CMAKE_CROSSCOMPILING)
+    target_sources(flight_tests PRIVATE arm/startup.cpp)
+    add_test(NAME flight_tests COMMAND flight_tests)
+else()
+    include(GoogleTest)
+    gtest_discover_tests(flight_tests)
+endif()

@@ -52,6 +52,8 @@ jobs:
             target: sanitize
           - name: Test Coverage
             target: coverage
+          - name: ARM tests
+            target: arm-test
           - name: Version check
             target: version-check
     container:
