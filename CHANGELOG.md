@@ -12,9 +12,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unit tests run on an emulated `mps2-an385` board under QEMU with semihosting
 - arm-test target, hook and CI
 
-### Changed
-- Project version 0.4.0
-
 ## [0.3.0] - 2026-12-02
 
 ### Added
