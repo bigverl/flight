@@ -5,7 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.3.0] - 2026-12-2
+## [0.4.0] - 2026-12-03
+
+### Added
+- ARM Cortex-M3 cross-compile with the `arm-none-eabi` toolchain file and `arm-debug` preset
+- Unit tests run on an emulated `mps2-an385` board under QEMU with semihosting
+- arm-test target, hook and CI
+
+## [0.3.0] - 2026-12-02
 
 ### Added
 - `flight_core` library with a version module that returns the project version

@@ -4,13 +4,14 @@
 SHELL := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
-.PHONY:  \
-	check \
-	format \
-	analyze \
-	test \
-	sanitize \
-	coverage \
+.PHONY:           \
+	check         \
+	format        \
+	analyze       \
+	test          \
+	sanitize      \
+	coverage      \
+	arm-test      \
 	version-check \
 	sbom
 
@@ -61,6 +62,10 @@ coverage:
 	if grep -q '^BRF:[1-9]' $(COVERAGE_DIR)/coverage.info; then \
 		$(LCOV) --summary $(COVERAGE_DIR)/coverage.info --fail-under-branches $(COVERAGE_MIN); \
 	fi
+
+# build for the cortex-m3 and run the unit tests under qemu
+arm-test:
+	cmake --workflow --preset arm-debug
 
 # run version check. fail if src/ changed without a version bump over BASE or
 # a CHANGELOG.md change

@@ -45,3 +45,10 @@ repos:
         language: unsupported
         pass_filenames: false
         always_run: true
+
+      - id: arm-test
+        name: arm tests
+        entry: make arm-test
+        language: unsupported
+        pass_filenames: false
+        always_run: true
